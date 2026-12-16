@@ -2,8 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SosSignal } from './SosSignal.js';
-import type { IntelCorrelation } from './IntelCorrelation.js';
-import type { GraphEdge } from './GraphEdge.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,32 +17,32 @@ import type {
 
 export namespace GraphNode {
   export type PropertyKeys =
-    | 'correlationId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastSeenAt'
-    | 'nodeId'
+    | 'lastUpdated'
     | 'nodeLabel'
     | 'nodeType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'trustScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly correlation: $SingleLinkAccessor<IntelCorrelation>;
-    readonly outgoingEdges: GraphEdge.ObjectSet;
-    readonly signals: SosSignal.ObjectSet;
+    readonly originatingSignals: $SingleLinkAccessor<SosSignal>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CorrelationId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly correlationId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +58,12 @@ export namespace GraphNode {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -72,15 +76,9 @@ export namespace GraphNode {
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'LastUpdated'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'NodeId'
-     */
-    readonly nodeId: $PropType['string'];
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -93,6 +91,18 @@ export namespace GraphNode {
      *   display name: 'NodeType'
      */
     readonly nodeType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,16 +142,16 @@ export interface GraphNode extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GraphNode';
-  primaryKeyApiName: 'nodeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GraphNode.ObjectSet;
     props: GraphNode.Props;
     linksType: GraphNode.Links;
     strictProps: GraphNode.StrictProps;
-    requiredProps: 'nodeId';
+    requiredProps: 'entityId';
     apiName: 'GraphNode';
-    description: 'An entity or actor represented as a node within the intelligence graph.';
+    description: 'A vertex in the intelligence graph representing an entity, location, or actor relevant to SOS operations.';
     displayName: 'Graph Node';
     icon: {
       type: 'blueprint';
@@ -150,26 +160,24 @@ export interface GraphNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      correlation: $ObjectMetadata.Link<IntelCorrelation, false>;
-      outgoingEdges: $ObjectMetadata.Link<GraphEdge, true>;
-      signals: $ObjectMetadata.Link<SosSignal, true>;
+      originatingSignals: $ObjectMetadata.Link<SosSignal, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'nodeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CorrelationId'
+       *   display name: 'CanonicalTargetId'
        */
-      correlationId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +193,12 @@ export interface GraphNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,15 +211,9 @@ export interface GraphNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'LastUpdated'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'NodeId'
-       */
-      nodeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,6 +226,18 @@ export interface GraphNode extends $ObjectTypeDefinition {
        *   display name: 'NodeType'
        */
       nodeType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,7 +259,7 @@ export interface GraphNode extends $ObjectTypeDefinition {
     };
     rid: 'ri.GraphNode';
     status: 'ACTIVE';
-    titleProperty: 'nodeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +269,7 @@ export const GraphNode = {
   type: 'object',
   apiName: 'GraphNode',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'nodeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GraphNode',

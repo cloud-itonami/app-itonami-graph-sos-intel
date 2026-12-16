@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GraphNode } from './GraphNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +16,29 @@ import type {
 
 export namespace GraphEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'edgeId'
     | 'edgeType'
+    | 'edgeWeight'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'firstObservedAt'
     | 'governanceStatus'
-    | 'isAnomalous'
-    | 'nodeId'
+    | 'isCorroborated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'weight';
+    | 'validationDigest';
 
-  export interface Links {
-    readonly sourceNode: $SingleLinkAccessor<GraphNode>;
-  }
+  export type Links = {};
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +48,15 @@ export namespace GraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'EdgeId'
-     */
-    readonly edgeId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'EdgeType'
      */
     readonly edgeType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EdgeWeight'
+     */
+    readonly edgeWeight: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +66,15 @@ export namespace GraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'FirstObservedAt'
+     *   display name: 'ExecutionMode'
      */
-    readonly firstObservedAt: $PropType['timestamp'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +84,21 @@ export namespace GraphEdge {
     /**
      *   property status: active
      *
-     *   display name: 'IsAnomalous'
+     *   display name: 'IsCorroborated'
      */
-    readonly isAnomalous: $PropType['boolean'] | undefined;
+    readonly isCorroborated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nodeId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +111,6 @@ export namespace GraphEdge {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Weight'
-     */
-    readonly weight: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +132,16 @@ export interface GraphEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GraphEdge';
-  primaryKeyApiName: 'edgeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GraphEdge.ObjectSet;
     props: GraphEdge.Props;
     linksType: GraphEdge.Links;
     strictProps: GraphEdge.StrictProps;
-    requiredProps: 'edgeId';
+    requiredProps: 'entityId';
     apiName: 'GraphEdge';
-    description: 'A directed edge connecting two graph nodes, representing a relationship or interaction.';
+    description: 'An edge connecting two graph nodes, encoding a relationship or correlation pathway.';
     displayName: 'Graph Edge';
     icon: {
       type: 'blueprint';
@@ -146,18 +150,22 @@ export interface GraphEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {
-      sourceNode: $ObjectMetadata.Link<GraphNode, false>;
-    };
+    links: {};
     pluralDisplayName: '';
-    primaryKeyApiName: 'edgeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +175,15 @@ export interface GraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EdgeId'
-       */
-      edgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EdgeType'
        */
       edgeType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EdgeWeight'
+       */
+      edgeWeight: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +193,15 @@ export interface GraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FirstObservedAt'
+       *   display name: 'ExecutionMode'
        */
-      firstObservedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +211,21 @@ export interface GraphEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAnomalous'
+       *   display name: 'IsCorroborated'
        */
-      isAnomalous: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCorroborated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeId'
+       *   display name: 'OntologyVerificationState'
        */
-      nodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +238,10 @@ export interface GraphEdge extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Weight'
-       */
-      weight: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.GraphEdge';
     status: 'ACTIVE';
-    titleProperty: 'edgeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +251,7 @@ export const GraphEdge = {
   type: 'object',
   apiName: 'GraphEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'edgeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GraphEdge',

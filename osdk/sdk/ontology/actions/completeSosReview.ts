@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace completeSosReview {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +28,12 @@ export namespace completeSosReview {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,22 +47,22 @@ export namespace completeSosReview {
       nullable: false;
       type: 'string';
     };
-    isEscalated: {
-      displayName: 'IsEscalated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    outcome: {
-      displayName: 'Outcome';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     reviewedAt: {
       displayName: 'ReviewedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     reviewerId: {
@@ -59,8 +71,14 @@ export namespace completeSosReview {
       nullable: false;
       type: 'string';
     };
-    reviewId: {
-      displayName: 'ReviewId';
+    reviewNotes: {
+      displayName: 'ReviewNotes';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    reviewStatus: {
+      displayName: 'ReviewStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,26 +98,32 @@ export namespace completeSosReview {
   };
 
   /**
-   * Records the final outcome of an analyst review and marks it as completed.
+   * Finalizes a pending SOS review by setting the review status and recording reviewer notes.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEscalated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly outcome: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reviewedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly reviewedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly reviewerId: ActionParam.PrimitiveType<'string'>;
 
-    readonly reviewId: ActionParam.PrimitiveType<'string'>;
+    readonly reviewNotes: ActionParam.PrimitiveType<'string'>;
+
+    readonly reviewStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace completeSosReview {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records the final outcome of an analyst review and marks it as completed.
+     * Finalizes a pending SOS review by setting the review status and recording reviewer notes.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: completeSosReview.Params,
@@ -124,28 +148,31 @@ export namespace completeSosReview {
 }
 
 /**
- * Records the final outcome of an analyst review and marks it as completed.
+ * Finalizes a pending SOS review by setting the review status and recording reviewer notes.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEscalated]
- * @param {ActionParam.PrimitiveType<"string">} outcome
- * @param {ActionParam.PrimitiveType<"timestamp">} reviewedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [reviewedAt]
  * @param {ActionParam.PrimitiveType<"string">} reviewerId
- * @param {ActionParam.PrimitiveType<"string">} reviewId
+ * @param {ActionParam.PrimitiveType<"string">} reviewNotes
+ * @param {ActionParam.PrimitiveType<"string">} reviewStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface completeSosReview extends ActionDefinition<completeSosReview.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'completeSosReview';
-    description: 'Records the final outcome of an analyst review and marks it as completed.';
+    description: 'Finalizes a pending SOS review by setting the review status and recording reviewer notes.';
     displayName: 'Complete SOS Review';
     modifiedEntities: {
       SosReview: {

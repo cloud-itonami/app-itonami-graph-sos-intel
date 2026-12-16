@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SosSignal } from './SosSignal.js';
+import type { IntelCorrelation } from './IntelCorrelation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,32 @@ import type {
 
 export namespace SosDispatch {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'dispatchedAt'
-    | 'dispatchId'
+    | 'dispatchTarget'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isAcknowledged'
-    | 'priority'
-    | 'signalId'
-    | 'targetQueue'
+    | 'ontologyVerificationState'
+    | 'priorityLevel'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceSignal: $SingleLinkAccessor<SosSignal>;
+    readonly sourceCorrelations: IntelCorrelation.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +58,21 @@ export namespace SosDispatch {
     /**
      *   property status: active
      *
-     *   display name: 'DispatchId'
+     *   display name: 'DispatchTarget'
      */
-    readonly dispatchId: $PropType['string'];
+    readonly dispatchTarget: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -80,21 +94,21 @@ export namespace SosDispatch {
     /**
      *   property status: active
      *
-     *   display name: 'Priority'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly priority: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalId'
+     *   display name: 'PriorityLevel'
      */
-    readonly signalId: $PropType['string'] | undefined;
+    readonly priorityLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetQueue'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetQueue: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface SosDispatch extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SosDispatch';
-  primaryKeyApiName: 'dispatchId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SosDispatch.ObjectSet;
     props: SosDispatch.Props;
     linksType: SosDispatch.Links;
     strictProps: SosDispatch.StrictProps;
-    requiredProps: 'dispatchId';
+    requiredProps: 'entityId';
     apiName: 'SosDispatch';
-    description: 'A dispatch record for routing a signal or correlation to an analyst or automated response system.';
+    description: 'A dispatch order generated from validated SOS intelligence, routing response resources to affected parties.';
     displayName: 'SOS Dispatch';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface SosDispatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceSignal: $ObjectMetadata.Link<SosSignal, false>;
+      sourceCorrelations: $ObjectMetadata.Link<IntelCorrelation, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'dispatchId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +193,21 @@ export interface SosDispatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DispatchId'
+       *   display name: 'DispatchTarget'
        */
-      dispatchId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      dispatchTarget: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +229,21 @@ export interface SosDispatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Priority'
+       *   display name: 'OntologyVerificationState'
        */
-      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalId'
+       *   display name: 'PriorityLevel'
        */
-      signalId: $PropertyDef<'string', 'nullable', 'single'>;
+      priorityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetQueue'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetQueue: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface SosDispatch extends $ObjectTypeDefinition {
     };
     rid: 'ri.SosDispatch';
     status: 'ACTIVE';
-    titleProperty: 'dispatchId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const SosDispatch = {
   type: 'object',
   apiName: 'SosDispatch',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'dispatchId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SosDispatch',

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace dispatchSosAlert {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,8 +29,8 @@ export namespace dispatchSosAlert {
       nullable: false;
       type: 'timestamp';
     };
-    dispatchId: {
-      displayName: 'DispatchId';
+    dispatchTarget: {
+      displayName: 'DispatchTarget';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,6 +40,12 @@ export namespace dispatchSosAlert {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,22 +65,22 @@ export namespace dispatchSosAlert {
       nullable: true;
       type: 'boolean';
     };
-    priority: {
-      displayName: 'Priority';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    signalId: {
-      displayName: 'SignalId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    targetQueue: {
-      displayName: 'TargetQueue';
+    priorityLevel: {
+      displayName: 'PriorityLevel';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +98,20 @@ export namespace dispatchSosAlert {
   };
 
   /**
-   * Routes a flagged signal to an analyst queue with the specified priority level.
+   * Issues a new dispatch order from an actionable correlation to the appropriate response target.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly dispatchedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly dispatchId: ActionParam.PrimitiveType<'string'>;
+    readonly dispatchTarget: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +119,11 @@ export namespace dispatchSosAlert {
 
     readonly isAcknowledged?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly priority: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly priorityLevel: ActionParam.PrimitiveType<'integer'>;
 
-    readonly targetQueue: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace dispatchSosAlert {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Routes a flagged signal to an analyst queue with the specified priority level.
+     * Issues a new dispatch order from an actionable correlation to the appropriate response target.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: dispatchSosAlert.Params,
@@ -132,29 +148,31 @@ export namespace dispatchSosAlert {
 }
 
 /**
- * Routes a flagged signal to an analyst queue with the specified priority level.
+ * Issues a new dispatch order from an actionable correlation to the appropriate response target.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} dispatchedAt
- * @param {ActionParam.PrimitiveType<"string">} dispatchId
+ * @param {ActionParam.PrimitiveType<"string">} dispatchTarget
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isAcknowledged]
- * @param {ActionParam.PrimitiveType<"integer">} priority
- * @param {ActionParam.PrimitiveType<"string">} [signalId]
- * @param {ActionParam.PrimitiveType<"string">} targetQueue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} priorityLevel
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface dispatchSosAlert extends ActionDefinition<dispatchSosAlert.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'dispatchSosAlert';
-    description: 'Routes a flagged signal to an analyst queue with the specified priority level.';
+    description: 'Issues a new dispatch order from an actionable correlation to the appropriate response target.';
     displayName: 'Dispatch SOS Alert';
     modifiedEntities: {
       SosDispatch: {

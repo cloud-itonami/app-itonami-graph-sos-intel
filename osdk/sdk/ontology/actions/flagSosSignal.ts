@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagSosSignal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,6 +29,12 @@ export namespace flagSosSignal {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,32 +47,38 @@ export namespace flagSosSignal {
       nullable: false;
       type: 'string';
     };
-    isResolved: {
-      displayName: 'IsResolved';
+    ingestionTimestamp: {
+      displayName: 'IngestionTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    nodeId: {
-      displayName: 'NodeId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    severity: {
-      displayName: 'Severity';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    severityLevel: {
+      displayName: 'SeverityLevel';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    signalId: {
-      displayName: 'SignalId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    signalType: {
-      displayName: 'SignalType';
+    signalSource: {
+      displayName: 'SignalSource';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace flagSosSignal {
   };
 
   /**
-   * Flags a signal for immediate triage by setting isResolved to false and incrementing severity.
+   * Marks an incoming SOS signal as requiring immediate triage and sets the verification flag.
    */
   export interface Params {
-    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ingestionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly nodeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly severity: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalType: ActionParam.PrimitiveType<'string'>;
+    readonly severityLevel: ActionParam.PrimitiveType<'integer'>;
+
+    readonly signalSource: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace flagSosSignal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Flags a signal for immediate triage by setting isResolved to false and incrementing severity.
+     * Marks an incoming SOS signal as requiring immediate triage and sets the verification flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagSosSignal.Params,
@@ -132,29 +148,31 @@ export namespace flagSosSignal {
 }
 
 /**
- * Flags a signal for immediate triage by setting isResolved to false and incrementing severity.
+ * Marks an incoming SOS signal as requiring immediate triage and sets the verification flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
- * @param {ActionParam.PrimitiveType<"string">} [nodeId]
- * @param {ActionParam.PrimitiveType<"integer">} severity
- * @param {ActionParam.PrimitiveType<"string">} signalId
- * @param {ActionParam.PrimitiveType<"string">} signalType
+ * @param {ActionParam.PrimitiveType<"timestamp">} ingestionTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} severityLevel
+ * @param {ActionParam.PrimitiveType<"string">} signalSource
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagSosSignal extends ActionDefinition<flagSosSignal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagSosSignal';
-    description: 'Flags a signal for immediate triage by setting isResolved to false and incrementing severity.';
+    description: 'Marks an incoming SOS signal as requiring immediate triage and sets the verification flag.';
     displayName: 'Flag SOS Signal';
     modifiedEntities: {
       SosSignal: {

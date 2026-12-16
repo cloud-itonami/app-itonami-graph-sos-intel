@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-graph-sos-intel under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,23 @@ export const objSosSignal = defineObject({
   apiName: "SosSignal",
   displayName: "SOS Signal",
   pluralDisplayName: "SOS Signals",
-  description: "A single incoming signal or alert captured from the graph intelligence pipeline.",
-  primaryKeyPropertyApiName: "signalId",
-  titlePropertyApiName: "signalId",
+  description: "An incoming SOS distress signal ingested from sensor or user sources for triage and correlation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    signalId: str(),
-    signalType: str(),
-    severity: int(),
-    capturedAt: ts(),
-    isResolved: bool(),
-    nodeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    signalSource: str(),
+    severityLevel: int(),
+    ingestionTimestamp: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,69 +154,23 @@ export const objGraphNode = defineObject({
   apiName: "GraphNode",
   displayName: "Graph Node",
   pluralDisplayName: "Graph Nodes",
-  description: "An entity or actor represented as a node within the intelligence graph.",
-  primaryKeyPropertyApiName: "nodeId",
-  titlePropertyApiName: "nodeId",
+  description: "A vertex in the intelligence graph representing an entity, location, or actor relevant to SOS operations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    nodeId: str(),
+    entityId: str(),
     nodeLabel: str(),
     nodeType: str(),
     trustScore: dbl(),
-    lastSeenAt: ts(),
-    correlationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIntelCorrelation = defineObject({
-  apiName: "IntelCorrelation",
-  displayName: "Intel Correlation",
-  pluralDisplayName: "Intel Correlations",
-  description: "A recorded correlation between two or more graph nodes or signals indicating shared threat patterns.",
-  primaryKeyPropertyApiName: "correlationId",
-  titlePropertyApiName: "correlationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    correlationId: str(),
-    confidence: dbl(),
-    method: str(),
-    establishedAt: ts(),
-    isActive: bool(),
-    signalId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSosDispatch = defineObject({
-  apiName: "SosDispatch",
-  displayName: "SOS Dispatch",
-  pluralDisplayName: "SOS Dispatchs",
-  description: "A dispatch record for routing a signal or correlation to an analyst or automated response system.",
-  primaryKeyPropertyApiName: "dispatchId",
-  titlePropertyApiName: "dispatchId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    dispatchId: str(),
-    targetQueue: str(),
-    priority: int(),
-    dispatchedAt: ts(),
-    isAcknowledged: bool(),
-    signalId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +180,48 @@ export const objGraphEdge = defineObject({
   apiName: "GraphEdge",
   displayName: "Graph Edge",
   pluralDisplayName: "Graph Edges",
-  description: "A directed edge connecting two graph nodes, representing a relationship or interaction.",
-  primaryKeyPropertyApiName: "edgeId",
-  titlePropertyApiName: "edgeId",
+  description: "An edge connecting two graph nodes, encoding a relationship or correlation pathway.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    edgeId: str(),
+    entityId: str(),
+    edgeWeight: dbl(),
     edgeType: str(),
-    weight: dbl(),
-    firstObservedAt: ts(),
-    isAnomalous: bool(),
-    nodeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCorroborated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIntelCorrelation = defineObject({
+  apiName: "IntelCorrelation",
+  displayName: "Intel Correlation",
+  pluralDisplayName: "Intel Correlations",
+  description: "A computed correlation linking multiple SOS signals and graph nodes into a unified intelligence picture.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    confidenceScore: dbl(),
+    correlationMethod: str(),
+    computedAt: ts(),
+    isActionable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,151 +231,203 @@ export const objSosReview = defineObject({
   apiName: "SosReview",
   displayName: "SOS Review",
   pluralDisplayName: "SOS Reviews",
-  description: "An analyst review record documenting triage decisions and outcomes for a signal or correlation.",
-  primaryKeyPropertyApiName: "reviewId",
-  titlePropertyApiName: "reviewId",
+  description: "A human-in-the-loop review record for triaging and validating SOS signals before dispatch.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    reviewId: str(),
+    entityId: str(),
     reviewerId: str(),
-    outcome: str(),
+    reviewStatus: str(),
+    reviewNotes: str(),
     reviewedAt: ts(),
-    isEscalated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkNodeHasSignal = defineLink({
-  apiName: "nodeHasSignal",
-  one: {
-    object: objGraphNode,
-    metadata: {
-      apiName: "signals",
-      displayName: "signals",
-      pluralDisplayName: "signals",
-      visibility: "NORMAL",
-    },
+export const objSosDispatch = defineObject({
+  apiName: "SosDispatch",
+  displayName: "SOS Dispatch",
+  pluralDisplayName: "SOS Dispatchs",
+  description: "A dispatch order generated from validated SOS intelligence, routing response resources to affected parties.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    dispatchTarget: str(),
+    priorityLevel: int(),
+    dispatchedAt: ts(),
+    isAcknowledged: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objSosSignal,
-    metadata: {
-      apiName: "sourceNode",
-      displayName: "sourceNode",
-      pluralDisplayName: "sourceNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "nodeId",
 });
 
-export const linkSignalCorrelatesWith = defineLink({
-  apiName: "signalCorrelatesWith",
+export const linkSignalOriginatesFromNode = defineLink({
+  apiName: "signalOriginatesFromNode",
   one: {
     object: objSosSignal,
     metadata: {
-      apiName: "correlations",
-      displayName: "correlations",
-      pluralDisplayName: "correlations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIntelCorrelation,
-    metadata: {
-      apiName: "sourceSignal",
-      displayName: "sourceSignal",
-      pluralDisplayName: "sourceSignal",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "signalId",
-});
-
-export const linkCorrelationLinksNodes = defineLink({
-  apiName: "correlationLinksNodes",
-  one: {
-    object: objIntelCorrelation,
-    metadata: {
-      apiName: "linkedNodes",
-      displayName: "linkedNodes",
-      pluralDisplayName: "linkedNodes",
+      apiName: "originatingNodes",
+      displayName: "originatingNodes",
+      pluralDisplayName: "originatingNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objGraphNode,
     metadata: {
-      apiName: "correlation",
-      displayName: "correlation",
-      pluralDisplayName: "correlation",
+      apiName: "originatingSignals",
+      displayName: "originatingSignals",
+      pluralDisplayName: "originatingSignals",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "correlationId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSignalDispatchedTo = defineLink({
-  apiName: "signalDispatchedTo",
+export const linkCorrelationBundlesSignals = defineLink({
+  apiName: "correlationBundlesSignals",
   one: {
-    object: objSosSignal,
+    object: objIntelCorrelation,
     metadata: {
-      apiName: "dispatches",
-      displayName: "dispatches",
-      pluralDisplayName: "dispatches",
+      apiName: "bundledSignals",
+      displayName: "bundledSignals",
+      pluralDisplayName: "bundledSignals",
       visibility: "NORMAL",
     },
   },
   toMany: {
+    object: objSosSignal,
+    metadata: {
+      apiName: "containingCorrelation",
+      displayName: "containingCorrelation",
+      pluralDisplayName: "containingCorrelation",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkReviewCoversSignal = defineLink({
+  apiName: "reviewCoversSignal",
+  one: {
+    object: objSosReview,
+    metadata: {
+      apiName: "reviewedSignals",
+      displayName: "reviewedSignals",
+      pluralDisplayName: "reviewedSignals",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSosSignal,
+    metadata: {
+      apiName: "reviewingRecord",
+      displayName: "reviewingRecord",
+      pluralDisplayName: "reviewingRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDispatchDerivedFromCorrelation = defineLink({
+  apiName: "dispatchDerivedFromCorrelation",
+  one: {
     object: objSosDispatch,
     metadata: {
-      apiName: "sourceSignal",
-      displayName: "sourceSignal",
-      pluralDisplayName: "sourceSignal",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "signalId",
-});
-
-export const linkNodeConnectedViaEdge = defineLink({
-  apiName: "nodeConnectedViaEdge",
-  one: {
-    object: objGraphNode,
-    metadata: {
-      apiName: "outgoingEdges",
-      displayName: "outgoingEdges",
-      pluralDisplayName: "outgoingEdges",
+      apiName: "sourceCorrelations",
+      displayName: "sourceCorrelations",
+      pluralDisplayName: "sourceCorrelations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGraphEdge,
+    object: objIntelCorrelation,
     metadata: {
-      apiName: "sourceNode",
-      displayName: "sourceNode",
-      pluralDisplayName: "sourceNode",
+      apiName: "derivedDispatches",
+      displayName: "derivedDispatches",
+      pluralDisplayName: "derivedDispatches",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "nodeId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "graphSosIntelToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "graphSosIntelGovernedRecords",
+      displayName: "graphSosIntelGovernedRecords",
+      pluralDisplayName: "graphSosIntelGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSosSignal,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "graphSosIntelToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "graphSosIntelDomainItems",
+      displayName: "graphSosIntelDomainItems",
+      pluralDisplayName: "graphSosIntelDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSosSignal,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionFlagSosSignal = defineCreateObjectAction({
   objectType: objSosSignal,
   apiName: "flag-sos-signal",
   displayName: "Flag SOS Signal",
-  description: "Flags a signal for immediate triage by setting isResolved to false and incrementing severity.",
+  description: "Marks an incoming SOS signal as requiring immediate triage and sets the verification flag.",
   status: "active",
   parameterConfiguration: {
-    signalId: reqStr(),
-    signalType: reqStr(),
-    severity: reqInt(),
-    capturedAt: reqTs(),
+    entityId: reqStr(),
+    signalSource: reqStr(),
+    severityLevel: reqInt(),
+    ingestionTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,51 +440,13 @@ export const actionEstablishNodeCorrelation = defineCreateObjectAction({
   objectType: objIntelCorrelation,
   apiName: "establish-node-correlation",
   displayName: "Establish Node Correlation",
-  description: "Creates a new correlation record linking two graph nodes based on shared signal patterns.",
+  description: "Creates a new correlation record linking multiple SOS signals and graph nodes based on shared evidence.",
   status: "active",
   parameterConfiguration: {
-    correlationId: reqStr(),
-    confidence: reqDbl(),
-    method: reqStr(),
-    establishedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDispatchSosAlert = defineCreateObjectAction({
-  objectType: objSosDispatch,
-  apiName: "dispatch-sos-alert",
-  displayName: "Dispatch SOS Alert",
-  description: "Routes a flagged signal to an analyst queue with the specified priority level.",
-  status: "active",
-  parameterConfiguration: {
-    dispatchId: reqStr(),
-    targetQueue: reqStr(),
-    priority: reqInt(),
-    dispatchedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompleteSosReview = defineCreateObjectAction({
-  objectType: objSosReview,
-  apiName: "complete-sos-review",
-  displayName: "Complete SOS Review",
-  description: "Records the final outcome of an analyst review and marks it as completed.",
-  status: "active",
-  parameterConfiguration: {
-    reviewId: reqStr(),
-    reviewerId: reqStr(),
-    outcome: reqStr(),
-    reviewedAt: reqTs(),
+    entityId: reqStr(),
+    confidenceScore: reqDbl(),
+    correlationMethod: reqStr(),
+    computedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +459,51 @@ export const actionUpdateNodeTrustScore = defineCreateObjectAction({
   objectType: objGraphNode,
   apiName: "update-node-trust-score",
   displayName: "Update Node Trust Score",
-  description: "Recalculates and updates the trust score for a graph node based on recent edge activity.",
+  description: "Recalculates and updates the trust score for a graph node based on new edge evidence.",
   status: "active",
   parameterConfiguration: {
-    nodeId: reqStr(),
+    entityId: reqStr(),
     nodeLabel: reqStr(),
     nodeType: reqStr(),
     trustScore: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompleteSosReview = defineCreateObjectAction({
+  objectType: objSosReview,
+  apiName: "complete-sos-review",
+  displayName: "Complete SOS Review",
+  description: "Finalizes a pending SOS review by setting the review status and recording reviewer notes.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    reviewerId: reqStr(),
+    reviewStatus: reqStr(),
+    reviewNotes: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDispatchSosAlert = defineCreateObjectAction({
+  objectType: objSosDispatch,
+  apiName: "dispatch-sos-alert",
+  displayName: "Dispatch SOS Alert",
+  description: "Issues a new dispatch order from an actionable correlation to the appropriate response target.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    dispatchTarget: reqStr(),
+    priorityLevel: reqInt(),
+    dispatchedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
