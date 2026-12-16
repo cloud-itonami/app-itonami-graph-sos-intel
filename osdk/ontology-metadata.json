@@ -2,7 +2,7 @@
   "actionTypes": {
     "complete-sos-review": {
       "apiName": "complete-sos-review",
-      "description": "Records the final outcome of an analyst review and marks it as completed.",
+      "description": "Finalizes a pending SOS review by setting the review status and recording reviewer notes.",
       "displayName": "Complete SOS Review",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -26,6 +35,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -91,30 +109,39 @@
             }
           }
         },
-        "isEscalated": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsEscalated",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "outcome": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Outcome",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewNotes": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReviewNotes",
           "required": true,
           "typeClasses": []
         },
-        "reviewId": {
+        "reviewStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReviewId",
+          "displayName": "ReviewStatus",
           "required": true,
           "typeClasses": []
         },
@@ -124,7 +151,7 @@
           },
           "description": "",
           "displayName": "ReviewedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "reviewerId": {
@@ -160,7 +187,7 @@
     },
     "dispatch-sos-alert": {
       "apiName": "dispatch-sos-alert",
-      "description": "Routes a flagged signal to an analyst queue with the specified priority level.",
+      "description": "Issues a new dispatch order from an actionable correlation to the appropriate response target.",
       "displayName": "Dispatch SOS Alert",
       "operations": [
         {
@@ -169,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -178,12 +214,12 @@
           "required": true,
           "typeClasses": []
         },
-        "dispatchId": {
+        "dispatchTarget": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DispatchId",
+          "displayName": "DispatchTarget",
           "required": true,
           "typeClasses": []
         },
@@ -202,6 +238,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -276,31 +321,31 @@
           "required": false,
           "typeClasses": []
         },
-        "priority": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "priorityLevel": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "Priority",
+          "displayName": "PriorityLevel",
           "required": true,
           "typeClasses": []
         },
-        "signalId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignalId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "targetQueue": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetQueue",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +372,7 @@
     },
     "establish-node-correlation": {
       "apiName": "establish-node-correlation",
-      "description": "Creates a new correlation record linking two graph nodes based on shared signal patterns.",
+      "description": "Creates a new correlation record linking multiple SOS signals and graph nodes based on shared evidence.",
       "displayName": "Establish Node Correlation",
       "operations": [
         {
@@ -336,21 +381,39 @@
         }
       ],
       "parameters": {
-        "confidence": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "Confidence",
-          "required": true,
-          "typeClasses": []
-        },
-        "correlationId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CorrelationId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "confidenceScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ConfidenceScore",
+          "required": true,
+          "typeClasses": []
+        },
+        "correlationMethod": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CorrelationMethod",
           "required": true,
           "typeClasses": []
         },
@@ -372,12 +435,12 @@
           "required": true,
           "typeClasses": []
         },
-        "establishedAt": {
+        "entityId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "EstablishedAt",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -443,30 +506,30 @@
             }
           }
         },
-        "isActive": {
+        "isActionable": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsActionable",
           "required": false,
           "typeClasses": []
         },
-        "method": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Method",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "signalId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignalId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -494,7 +557,7 @@
     },
     "flag-sos-signal": {
       "apiName": "flag-sos-signal",
-      "description": "Flags a signal for immediate triage by setting isResolved to false and incrementing severity.",
+      "description": "Marks an incoming SOS signal as requiring immediate triage and sets the verification flag.",
       "displayName": "Flag SOS Signal",
       "operations": [
         {
@@ -503,13 +566,13 @@
         }
       ],
       "parameters": {
-        "capturedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CapturedAt",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -527,6 +590,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -592,48 +664,57 @@
             }
           }
         },
-        "isResolved": {
+        "ingestionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestionTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "isVerified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsResolved",
+          "displayName": "IsVerified",
           "required": false,
           "typeClasses": []
         },
-        "nodeId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NodeId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "severity": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "severityLevel": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "Severity",
+          "displayName": "SeverityLevel",
           "required": true,
           "typeClasses": []
         },
-        "signalId": {
+        "signalSource": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignalId",
-          "required": true,
-          "typeClasses": []
-        },
-        "signalType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SignalType",
+          "displayName": "SignalSource",
           "required": true,
           "typeClasses": []
         },
@@ -661,7 +742,7 @@
     },
     "update-node-trust-score": {
       "apiName": "update-node-trust-score",
-      "description": "Recalculates and updates the trust score for a graph node based on recent edge activity.",
+      "description": "Recalculates and updates the trust score for a graph node based on new edge evidence.",
       "displayName": "Update Node Trust Score",
       "operations": [
         {
@@ -670,12 +751,12 @@
         }
       ],
       "parameters": {
-        "correlationId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CorrelationId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -694,6 +775,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -759,22 +849,13 @@
             }
           }
         },
-        "lastSeenAt": {
+        "lastUpdated": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastSeenAt",
+          "displayName": "LastUpdated",
           "required": false,
-          "typeClasses": []
-        },
-        "nodeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "NodeId",
-          "required": true,
           "typeClasses": []
         },
         "nodeLabel": {
@@ -793,6 +874,24 @@
           "description": "",
           "displayName": "NodeType",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "trustScore": {
@@ -829,139 +928,121 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-graph-sos-intel under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "GraphEdge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [
-        {
-          "apiName": "sourceNode",
-          "cardinality": "ONE",
-          "displayName": "sourceNode",
-          "foreignKeyPropertyApiName": "nodeId",
-          "linkTypeRid": "ri.GraphNode.node-connected-via-edge.GraphEdge",
-          "objectTypeApiName": "GraphNode",
-          "status": "ACTIVE"
-        }
-      ],
+      "linkTypes": [],
       "objectType": {
         "aliases": [],
         "apiName": "GraphEdge",
         "datasources": [],
-        "description": "A directed edge connecting two graph nodes, representing a relationship or interaction.",
+        "description": "An edge connecting two graph nodes, encoding a relationship or correlation pathway.",
         "displayName": "Graph Edge",
         "icon": {
           "color": "#2D72D2",
@@ -969,26 +1050,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "edgeId",
+        "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.GraphEdge.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GraphEdge.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "edgeId": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "EdgeId",
-            "rid": "ri.GraphEdge.edgeId",
+            "displayName": "CreatedAt",
+            "rid": "ri.GraphEdge.createdAt",
             "status": {
               "type": "active"
             },
@@ -1007,12 +1088,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "edgeWeight": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "EdgeWeight",
+            "rid": "ri.GraphEdge.edgeWeight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.GraphEdge.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.GraphEdge.entityId",
             "status": {
               "type": "active"
             },
@@ -1031,18 +1136,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "firstObservedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FirstObservedAt",
-            "rid": "ri.GraphEdge.firstObservedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1055,24 +1148,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAnomalous": {
+          "isCorroborated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAnomalous",
-            "rid": "ri.GraphEdge.isAnomalous",
+            "displayName": "IsCorroborated",
+            "rid": "ri.GraphEdge.isCorroborated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeId",
-            "rid": "ri.GraphEdge.nodeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GraphEdge.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GraphEdge.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1102,30 +1207,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "weight": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "Weight",
-            "rid": "ri.GraphEdge.weight",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.GraphEdge",
         "status": "ACTIVE",
-        "titleProperty": "edgeId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "GraphNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1134,28 +1227,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "signals",
-          "cardinality": "MANY",
-          "displayName": "signals",
-          "linkTypeRid": "ri.GraphNode.node-has-signal.SosSignal",
-          "objectTypeApiName": "SosSignal",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "correlation",
+          "apiName": "originatingSignals",
           "cardinality": "ONE",
-          "displayName": "correlation",
-          "foreignKeyPropertyApiName": "correlationId",
-          "linkTypeRid": "ri.IntelCorrelation.correlation-links-nodes.GraphNode",
-          "objectTypeApiName": "IntelCorrelation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "outgoingEdges",
-          "cardinality": "MANY",
-          "displayName": "outgoingEdges",
-          "linkTypeRid": "ri.GraphNode.node-connected-via-edge.GraphEdge",
-          "objectTypeApiName": "GraphEdge",
+          "displayName": "originatingSignals",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SosSignal.signal-originates-from-node.GraphNode",
+          "objectTypeApiName": "SosSignal",
           "status": "ACTIVE"
         }
       ],
@@ -1163,7 +1240,7 @@
         "aliases": [],
         "apiName": "GraphNode",
         "datasources": [],
-        "description": "An entity or actor represented as a node within the intelligence graph.",
+        "description": "A vertex in the intelligence graph representing an entity, location, or actor relevant to SOS operations.",
         "displayName": "Graph Node",
         "icon": {
           "color": "#2D72D2",
@@ -1171,14 +1248,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "nodeId",
+        "primaryKey": "entityId",
         "properties": {
-          "correlationId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CorrelationId",
-            "rid": "ri.GraphNode.correlationId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GraphNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1209,6 +1286,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.GraphNode.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1233,24 +1322,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSeenAt": {
+          "lastUpdated": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastSeenAt",
-            "rid": "ri.GraphNode.lastSeenAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "nodeId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "NodeId",
-            "rid": "ri.GraphNode.nodeId",
+            "displayName": "LastUpdated",
+            "rid": "ri.GraphNode.lastUpdated",
             "status": {
               "type": "active"
             },
@@ -1275,6 +1352,30 @@
             },
             "displayName": "NodeType",
             "rid": "ri.GraphNode.nodeType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GraphNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GraphNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1320,14 +1421,14 @@
         },
         "rid": "ri.GraphNode",
         "status": "ACTIVE",
-        "titleProperty": "nodeId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "IntelCorrelation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1336,20 +1437,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceSignal",
-          "cardinality": "ONE",
-          "displayName": "sourceSignal",
-          "foreignKeyPropertyApiName": "signalId",
-          "linkTypeRid": "ri.SosSignal.signal-correlates-with.IntelCorrelation",
+          "apiName": "bundledSignals",
+          "cardinality": "MANY",
+          "displayName": "bundledSignals",
+          "linkTypeRid": "ri.IntelCorrelation.correlation-bundles-signals.SosSignal",
           "objectTypeApiName": "SosSignal",
           "status": "ACTIVE"
         },
         {
-          "apiName": "linkedNodes",
-          "cardinality": "MANY",
-          "displayName": "linkedNodes",
-          "linkTypeRid": "ri.IntelCorrelation.correlation-links-nodes.GraphNode",
-          "objectTypeApiName": "GraphNode",
+          "apiName": "derivedDispatches",
+          "cardinality": "ONE",
+          "displayName": "derivedDispatches",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SosDispatch.dispatch-derived-from-correlation.IntelCorrelation",
+          "objectTypeApiName": "SosDispatch",
           "status": "ACTIVE"
         }
       ],
@@ -1357,7 +1458,7 @@
         "aliases": [],
         "apiName": "IntelCorrelation",
         "datasources": [],
-        "description": "A recorded correlation between two or more graph nodes or signals indicating shared threat patterns.",
+        "description": "A computed correlation linking multiple SOS signals and graph nodes into a unified intelligence picture.",
         "displayName": "Intel Correlation",
         "icon": {
           "color": "#2D72D2",
@@ -1365,26 +1466,50 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "correlationId",
+        "primaryKey": "entityId",
         "properties": {
-          "confidence": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "Confidence",
-            "rid": "ri.IntelCorrelation.confidence",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IntelCorrelation.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "correlationId": {
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.IntelCorrelation.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confidenceScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ConfidenceScore",
+            "rid": "ri.IntelCorrelation.confidenceScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "correlationMethod": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CorrelationId",
-            "rid": "ri.IntelCorrelation.correlationId",
+            "displayName": "CorrelationMethod",
+            "rid": "ri.IntelCorrelation.correlationMethod",
             "status": {
               "type": "active"
             },
@@ -1415,12 +1540,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "establishedAt": {
+          "entityId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "EstablishedAt",
-            "rid": "ri.IntelCorrelation.establishedAt",
+            "displayName": "EntityId",
+            "rid": "ri.IntelCorrelation.entityId",
             "status": {
               "type": "active"
             },
@@ -1451,36 +1576,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isActionable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.IntelCorrelation.isActive",
+            "displayName": "IsActionable",
+            "rid": "ri.IntelCorrelation.isActionable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "method": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Method",
-            "rid": "ri.IntelCorrelation.method",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IntelCorrelation.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signalId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignalId",
-            "rid": "ri.IntelCorrelation.signalId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IntelCorrelation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1514,14 +1639,14 @@
         },
         "rid": "ri.IntelCorrelation",
         "status": "ACTIVE",
-        "titleProperty": "correlationId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SosDispatch": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1530,12 +1655,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceSignal",
-          "cardinality": "ONE",
-          "displayName": "sourceSignal",
-          "foreignKeyPropertyApiName": "signalId",
-          "linkTypeRid": "ri.SosSignal.signal-dispatched-to.SosDispatch",
-          "objectTypeApiName": "SosSignal",
+          "apiName": "sourceCorrelations",
+          "cardinality": "MANY",
+          "displayName": "sourceCorrelations",
+          "linkTypeRid": "ri.SosDispatch.dispatch-derived-from-correlation.IntelCorrelation",
+          "objectTypeApiName": "IntelCorrelation",
           "status": "ACTIVE"
         }
       ],
@@ -1543,7 +1667,7 @@
         "aliases": [],
         "apiName": "SosDispatch",
         "datasources": [],
-        "description": "A dispatch record for routing a signal or correlation to an analyst or automated response system.",
+        "description": "A dispatch order generated from validated SOS intelligence, routing response resources to affected parties.",
         "displayName": "SOS Dispatch",
         "icon": {
           "color": "#2D72D2",
@@ -1551,8 +1675,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "dispatchId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SosDispatch.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1565,12 +1701,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dispatchId": {
+          "dispatchTarget": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DispatchId",
-            "rid": "ri.SosDispatch.dispatchId",
+            "displayName": "DispatchTarget",
+            "rid": "ri.SosDispatch.dispatchTarget",
             "status": {
               "type": "active"
             },
@@ -1595,6 +1731,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SosDispatch.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SosDispatch.entityId",
             "status": {
               "type": "active"
             },
@@ -1637,36 +1785,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "priority": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SosDispatch.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "priorityLevel": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "Priority",
-            "rid": "ri.SosDispatch.priority",
+            "displayName": "PriorityLevel",
+            "rid": "ri.SosDispatch.priorityLevel",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signalId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignalId",
-            "rid": "ri.SosDispatch.signalId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "targetQueue": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TargetQueue",
-            "rid": "ri.SosDispatch.targetQueue",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SosDispatch.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1700,26 +1848,35 @@
         },
         "rid": "ri.SosDispatch",
         "status": "ACTIVE",
-        "titleProperty": "dispatchId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SosReview": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
           "propertiesV2": {}
         }
       },
-      "linkTypes": [],
+      "linkTypes": [
+        {
+          "apiName": "reviewedSignals",
+          "cardinality": "MANY",
+          "displayName": "reviewedSignals",
+          "linkTypeRid": "ri.SosReview.review-covers-signal.SosSignal",
+          "objectTypeApiName": "SosSignal",
+          "status": "ACTIVE"
+        }
+      ],
       "objectType": {
         "aliases": [],
         "apiName": "SosReview",
         "datasources": [],
-        "description": "An analyst review record documenting triage decisions and outcomes for a signal or correlation.",
+        "description": "A human-in-the-loop review record for triaging and validating SOS signals before dispatch.",
         "displayName": "SOS Review",
         "icon": {
           "color": "#2D72D2",
@@ -1727,8 +1884,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "reviewId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SosReview.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1747,6 +1916,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.SosReview.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SosReview.entityId",
             "status": {
               "type": "active"
             },
@@ -1777,36 +1958,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEscalated": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsEscalated",
-            "rid": "ri.SosReview.isEscalated",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SosReview.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outcome": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Outcome",
-            "rid": "ri.SosReview.outcome",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SosReview.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reviewId": {
+          "reviewNotes": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReviewId",
-            "rid": "ri.SosReview.reviewId",
+            "displayName": "ReviewNotes",
+            "rid": "ri.SosReview.reviewNotes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReviewStatus",
+            "rid": "ri.SosReview.reviewStatus",
             "status": {
               "type": "active"
             },
@@ -1864,14 +2057,14 @@
         },
         "rid": "ri.SosReview",
         "status": "ACTIVE",
-        "titleProperty": "reviewId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SosSignal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1880,28 +2073,47 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceNode",
-          "cardinality": "ONE",
-          "displayName": "sourceNode",
-          "foreignKeyPropertyApiName": "nodeId",
-          "linkTypeRid": "ri.GraphNode.node-has-signal.SosSignal",
+          "apiName": "originatingNodes",
+          "cardinality": "MANY",
+          "displayName": "originatingNodes",
+          "linkTypeRid": "ri.SosSignal.signal-originates-from-node.GraphNode",
           "objectTypeApiName": "GraphNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "correlations",
-          "cardinality": "MANY",
-          "displayName": "correlations",
-          "linkTypeRid": "ri.SosSignal.signal-correlates-with.IntelCorrelation",
+          "apiName": "containingCorrelation",
+          "cardinality": "ONE",
+          "displayName": "containingCorrelation",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IntelCorrelation.correlation-bundles-signals.SosSignal",
           "objectTypeApiName": "IntelCorrelation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "dispatches",
-          "cardinality": "MANY",
-          "displayName": "dispatches",
-          "linkTypeRid": "ri.SosSignal.signal-dispatched-to.SosDispatch",
-          "objectTypeApiName": "SosDispatch",
+          "apiName": "reviewingRecord",
+          "cardinality": "ONE",
+          "displayName": "reviewingRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SosReview.review-covers-signal.SosSignal",
+          "objectTypeApiName": "SosReview",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.graph-sos-intel-to-repository-anchor.SosSignal",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.graph-sos-intel-to-canonical-parent.SosSignal",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1909,7 +2121,7 @@
         "aliases": [],
         "apiName": "SosSignal",
         "datasources": [],
-        "description": "A single incoming signal or alert captured from the graph intelligence pipeline.",
+        "description": "An incoming SOS distress signal ingested from sensor or user sources for triage and correlation.",
         "displayName": "SOS Signal",
         "icon": {
           "color": "#2D72D2",
@@ -1917,14 +2129,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "signalId",
+        "primaryKey": "entityId",
         "properties": {
-          "capturedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CapturedAt",
-            "rid": "ri.SosSignal.capturedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SosSignal.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1955,6 +2167,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SosSignal.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1979,60 +2203,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isResolved": {
+          "ingestionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IngestionTimestamp",
+            "rid": "ri.SosSignal.ingestionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsResolved",
-            "rid": "ri.SosSignal.isResolved",
+            "displayName": "IsVerified",
+            "rid": "ri.SosSignal.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeId",
-            "rid": "ri.SosSignal.nodeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SosSignal.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "severity": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SosSignal.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "severityLevel": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "Severity",
-            "rid": "ri.SosSignal.severity",
+            "displayName": "SeverityLevel",
+            "rid": "ri.SosSignal.severityLevel",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signalId": {
+          "signalSource": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignalId",
-            "rid": "ri.SosSignal.signalId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "signalType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SignalType",
-            "rid": "ri.SosSignal.signalType",
+            "displayName": "SignalSource",
+            "rid": "ri.SosSignal.signalSource",
             "status": {
               "type": "active"
             },
@@ -2066,57 +2302,179 @@
         },
         "rid": "ri.SosSignal",
         "status": "ACTIVE",
-        "titleProperty": "signalId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "graphSosIntelGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "graphSosIntelGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.graph-sos-intel-to-repository-anchor.SosSignal",
+          "objectTypeApiName": "SosSignal",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "graphSosIntelDomainItems",
+          "cardinality": "MANY",
+          "displayName": "graphSosIntelDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.graph-sos-intel-to-canonical-parent.SosSignal",
+          "objectTypeApiName": "SosSignal",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGraphSosIntel",
-    "description": "Ontology for graph-based social-network intelligence analysis, signal collection, and threat correlation across distributed node topologies.",
-    "displayName": "Graph SOS Intel",
+    "description": "Ontology for graph-based SOS signal intelligence, correlation, and dispatch operations within the Itonami platform.",
+    "displayName": "Graph SOS Intelligence",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-graph-sos-intel-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

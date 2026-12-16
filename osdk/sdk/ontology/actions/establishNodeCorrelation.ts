@@ -11,14 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace establishNodeCorrelation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidence: {
-      displayName: 'Confidence';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    computedAt: {
+      displayName: 'ComputedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    confidenceScore: {
+      displayName: 'ConfidenceScore';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    correlationId: {
-      displayName: 'CorrelationId';
+    correlationMethod: {
+      displayName: 'CorrelationMethod';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -35,11 +47,11 @@ export namespace establishNodeCorrelation {
       nullable: false;
       type: 'boolean';
     };
-    establishedAt: {
-      displayName: 'EstablishedAt';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,20 +65,20 @@ export namespace establishNodeCorrelation {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isActionable: {
+      displayName: 'IsActionable';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    method: {
-      displayName: 'Method';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    signalId: {
-      displayName: 'SignalId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace establishNodeCorrelation {
   };
 
   /**
-   * Creates a new correlation record linking two graph nodes based on shared signal patterns.
+   * Creates a new correlation record linking multiple SOS signals and graph nodes based on shared evidence.
    */
   export interface Params {
-    readonly confidence: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly correlationId: ActionParam.PrimitiveType<'string'>;
+    readonly computedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
+
+    readonly correlationMethod: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly establishedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActionable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly method: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace establishNodeCorrelation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new correlation record linking two graph nodes based on shared signal patterns.
+     * Creates a new correlation record linking multiple SOS signals and graph nodes based on shared evidence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: establishNodeCorrelation.Params,
@@ -132,29 +148,31 @@ export namespace establishNodeCorrelation {
 }
 
 /**
- * Creates a new correlation record linking two graph nodes based on shared signal patterns.
+ * Creates a new correlation record linking multiple SOS signals and graph nodes based on shared evidence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} confidence
- * @param {ActionParam.PrimitiveType<"string">} correlationId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} computedAt
+ * @param {ActionParam.PrimitiveType<"double">} confidenceScore
+ * @param {ActionParam.PrimitiveType<"string">} correlationMethod
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} establishedAt
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} method
- * @param {ActionParam.PrimitiveType<"string">} [signalId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActionable]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface establishNodeCorrelation extends ActionDefinition<establishNodeCorrelation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'establishNodeCorrelation';
-    description: 'Creates a new correlation record linking two graph nodes based on shared signal patterns.';
+    description: 'Creates a new correlation record linking multiple SOS signals and graph nodes based on shared evidence.';
     displayName: 'Establish Node Correlation';
     modifiedEntities: {
       IntelCorrelation: {

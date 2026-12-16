@@ -3,7 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GraphNode } from './GraphNode.js';
 import type { IntelCorrelation } from './IntelCorrelation.js';
-import type { SosDispatch } from './SosDispatch.js';
+import type { SosReview } from './SosReview.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,32 +21,36 @@ import type {
 
 export namespace SosSignal {
   export type PropertyKeys =
-    | 'capturedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isResolved'
-    | 'nodeId'
-    | 'severity'
-    | 'signalId'
-    | 'signalType'
+    | 'ingestionTimestamp'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'severityLevel'
+    | 'signalSource'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly correlations: IntelCorrelation.ObjectSet;
-    readonly dispatches: SosDispatch.ObjectSet;
-    readonly sourceNode: $SingleLinkAccessor<GraphNode>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly containingCorrelation: $SingleLinkAccessor<IntelCorrelation>;
+    readonly originatingNodes: GraphNode.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly reviewingRecord: $SingleLinkAccessor<SosReview>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +66,12 @@ export namespace SosSignal {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -72,33 +84,39 @@ export namespace SosSignal {
     /**
      *   property status: active
      *
-     *   display name: 'IsResolved'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly isResolved: $PropType['boolean'] | undefined;
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeId'
+     *   display name: 'IsVerified'
      */
-    readonly nodeId: $PropType['string'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly severity: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signalId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalType'
+     *   display name: 'SeverityLevel'
      */
-    readonly signalType: $PropType['string'] | undefined;
+    readonly severityLevel: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignalSource'
+     */
+    readonly signalSource: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,16 +150,16 @@ export interface SosSignal extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SosSignal';
-  primaryKeyApiName: 'signalId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SosSignal.ObjectSet;
     props: SosSignal.Props;
     linksType: SosSignal.Links;
     strictProps: SosSignal.StrictProps;
-    requiredProps: 'signalId';
+    requiredProps: 'entityId';
     apiName: 'SosSignal';
-    description: 'A single incoming signal or alert captured from the graph intelligence pipeline.';
+    description: 'An incoming SOS distress signal ingested from sensor or user sources for triage and correlation.';
     displayName: 'SOS Signal';
     icon: {
       type: 'blueprint';
@@ -150,26 +168,28 @@ export interface SosSignal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      correlations: $ObjectMetadata.Link<IntelCorrelation, true>;
-      dispatches: $ObjectMetadata.Link<SosDispatch, true>;
-      sourceNode: $ObjectMetadata.Link<GraphNode, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      containingCorrelation: $ObjectMetadata.Link<IntelCorrelation, false>;
+      originatingNodes: $ObjectMetadata.Link<GraphNode, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      reviewingRecord: $ObjectMetadata.Link<SosReview, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'signalId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +205,12 @@ export interface SosSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,33 +223,39 @@ export interface SosSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsResolved'
+       *   display name: 'IngestionTimestamp'
        */
-      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeId'
+       *   display name: 'IsVerified'
        */
-      nodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'OntologyVerificationState'
        */
-      severity: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalId'
+       *   display name: 'RepositoryAnchorId'
        */
-      signalId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalType'
+       *   display name: 'SeverityLevel'
        */
-      signalType: $PropertyDef<'string', 'nullable', 'single'>;
+      severityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignalSource'
+       */
+      signalSource: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,7 +271,7 @@ export interface SosSignal extends $ObjectTypeDefinition {
     };
     rid: 'ri.SosSignal';
     status: 'ACTIVE';
-    titleProperty: 'signalId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +281,7 @@ export const SosSignal = {
   type: 'object',
   apiName: 'SosSignal',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'signalId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SosSignal',

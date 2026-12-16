@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SosSignal } from './SosSignal.js';
-import type { GraphNode } from './GraphNode.js';
+import type { SosDispatch } from './SosDispatch.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,51 @@ import type {
 
 export namespace IntelCorrelation {
   export type PropertyKeys =
-    | 'confidence'
-    | 'correlationId'
+    | 'canonicalTargetId'
+    | 'computedAt'
+    | 'confidenceScore'
+    | 'correlationMethod'
     | 'createdAt'
     | 'egressPermitted'
-    | 'establishedAt'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'method'
-    | 'signalId'
+    | 'isActionable'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly linkedNodes: GraphNode.ObjectSet;
-    readonly sourceSignal: $SingleLinkAccessor<SosSignal>;
+    readonly bundledSignals: SosSignal.ObjectSet;
+    readonly derivedDispatches: $SingleLinkAccessor<SosDispatch>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Confidence'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidence: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CorrelationId'
+     *   display name: 'ComputedAt'
      */
-    readonly correlationId: $PropType['string'];
+    readonly computedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceScore'
+     */
+    readonly confidenceScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CorrelationMethod'
+     */
+    readonly correlationMethod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +78,9 @@ export namespace IntelCorrelation {
     /**
      *   property status: active
      *
-     *   display name: 'EstablishedAt'
+     *   display name: 'EntityId'
      */
-    readonly establishedAt: $PropType['timestamp'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -82,21 +96,21 @@ export namespace IntelCorrelation {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsActionable'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isActionable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Method'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly method: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signalId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +144,16 @@ export interface IntelCorrelation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IntelCorrelation';
-  primaryKeyApiName: 'correlationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IntelCorrelation.ObjectSet;
     props: IntelCorrelation.Props;
     linksType: IntelCorrelation.Links;
     strictProps: IntelCorrelation.StrictProps;
-    requiredProps: 'correlationId';
+    requiredProps: 'entityId';
     apiName: 'IntelCorrelation';
-    description: 'A recorded correlation between two or more graph nodes or signals indicating shared threat patterns.';
+    description: 'A computed correlation linking multiple SOS signals and graph nodes into a unified intelligence picture.';
     displayName: 'Intel Correlation';
     icon: {
       type: 'blueprint';
@@ -148,31 +162,43 @@ export interface IntelCorrelation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      linkedNodes: $ObjectMetadata.Link<GraphNode, true>;
-      sourceSignal: $ObjectMetadata.Link<SosSignal, false>;
+      bundledSignals: $ObjectMetadata.Link<SosSignal, true>;
+      derivedDispatches: $ObjectMetadata.Link<SosDispatch, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'correlationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Confidence'
+       *   display name: 'CanonicalTargetId'
        */
-      confidence: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CorrelationId'
+       *   display name: 'ComputedAt'
        */
-      correlationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceScore'
+       */
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CorrelationMethod'
+       */
+      correlationMethod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,9 +214,9 @@ export interface IntelCorrelation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstablishedAt'
+       *   display name: 'EntityId'
        */
-      establishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +232,21 @@ export interface IntelCorrelation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsActionable'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActionable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Method'
+       *   display name: 'OntologyVerificationState'
        */
-      method: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalId'
+       *   display name: 'RepositoryAnchorId'
        */
-      signalId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +262,7 @@ export interface IntelCorrelation extends $ObjectTypeDefinition {
     };
     rid: 'ri.IntelCorrelation';
     status: 'ACTIVE';
-    titleProperty: 'correlationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +272,7 @@ export const IntelCorrelation = {
   type: 'object',
   apiName: 'IntelCorrelation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'correlationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IntelCorrelation',

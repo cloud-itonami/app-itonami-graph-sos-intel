@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateNodeTrustScore {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    correlationId: {
-      displayName: 'CorrelationId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,6 +29,12 @@ export namespace updateNodeTrustScore {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,17 +47,11 @@ export namespace updateNodeTrustScore {
       nullable: false;
       type: 'string';
     };
-    lastSeenAt: {
-      displayName: 'LastSeenAt';
+    lastUpdated: {
+      displayName: 'LastUpdated';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    nodeId: {
-      displayName: 'NodeId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     nodeLabel: {
       displayName: 'NodeLabel';
@@ -63,6 +63,18 @@ export namespace updateNodeTrustScore {
       displayName: 'NodeType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     trustScore: {
@@ -86,26 +98,30 @@ export namespace updateNodeTrustScore {
   };
 
   /**
-   * Recalculates and updates the trust score for a graph node based on recent edge activity.
+   * Recalculates and updates the trust score for a graph node based on new edge evidence.
    */
   export interface Params {
-    readonly correlationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastSeenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly nodeId: ActionParam.PrimitiveType<'string'>;
+    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly nodeLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly nodeType: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly trustScore: ActionParam.PrimitiveType<'double'>;
 
@@ -117,7 +133,7 @@ export namespace updateNodeTrustScore {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recalculates and updates the trust score for a graph node based on recent edge activity.
+     * Recalculates and updates the trust score for a graph node based on new edge evidence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateNodeTrustScore.Params,
@@ -132,21 +148,23 @@ export namespace updateNodeTrustScore {
 }
 
 /**
- * Recalculates and updates the trust score for a graph node based on recent edge activity.
+ * Recalculates and updates the trust score for a graph node based on new edge evidence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [correlationId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeenAt]
- * @param {ActionParam.PrimitiveType<"string">} nodeId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
  * @param {ActionParam.PrimitiveType<"string">} nodeLabel
  * @param {ActionParam.PrimitiveType<"string">} nodeType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} trustScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +172,7 @@ export namespace updateNodeTrustScore {
 export interface updateNodeTrustScore extends ActionDefinition<updateNodeTrustScore.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateNodeTrustScore';
-    description: 'Recalculates and updates the trust score for a graph node based on recent edge activity.';
+    description: 'Recalculates and updates the trust score for a graph node based on new edge evidence.';
     displayName: 'Update Node Trust Score';
     modifiedEntities: {
       GraphNode: {

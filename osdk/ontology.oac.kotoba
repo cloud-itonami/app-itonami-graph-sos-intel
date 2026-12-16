@@ -6,111 +6,126 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-graph-sos-intel")
   (:iri-base "https://itonami.cloud/ns/graph-sos-intel#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :graph-sos-intel/SosSignal
     (:extends [:kotoba/Resource])
-    (:implements [:graph-sos-intel/DomainGovernedArtifact])
-    (:primary-key :graph-sos-intel/signalId)
-    (:required [:graph-sos-intel/signalId :graph-sos-intel/signalType :graph-sos-intel/severity :graph-sos-intel/capturedAt :graph-sos-intel/isResolved :graph-sos-intel/nodeId])
-    (:invariant "A SosSignal must transition through captured -> triaged -> dispatched -> resolved states; no state may be skipped.")
-    (:meaning "governs"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :graph-sos-intel/entityId)
+    (:required [:graph-sos-intel/entityId :graph-sos-intel/signalSource :graph-sos-intel/severityLevel :graph-sos-intel/ingestionTimestamp :graph-sos-intel/isVerified])
+    (:invariant "A SosSignal must transition through ingestion → verification → correlation → dispatch or rejection; no signal may bypass the review gate.")
+    (:meaning "governance"))
 
   (class :graph-sos-intel/GraphNode
     (:extends [:kotoba/Resource])
-    (:implements [:graph-sos-intel/DomainGovernedArtifact])
-    (:primary-key :graph-sos-intel/nodeId)
-    (:required [:graph-sos-intel/nodeId :graph-sos-intel/nodeLabel :graph-sos-intel/nodeType :graph-sos-intel/trustScore :graph-sos-intel/lastSeenAt :graph-sos-intel/correlationId])
-    (:invariant "Every GraphEdge must reference exactly two distinct GraphNodes; self-loops are prohibited.")
-    (:meaning "governs"))
-
-  (class :graph-sos-intel/IntelCorrelation
-    (:extends [:kotoba/Resource])
-    (:implements [:graph-sos-intel/DomainGovernedArtifact])
-    (:primary-key :graph-sos-intel/correlationId)
-    (:required [:graph-sos-intel/correlationId :graph-sos-intel/confidence :graph-sos-intel/method :graph-sos-intel/establishedAt :graph-sos-intel/isActive :graph-sos-intel/signalId])
-    (:invariant "An IntelCorrelation confidence value must be in the range [0.0, 1.0]; values outside this range are rejected.")
-    (:meaning "governs"))
-
-  (class :graph-sos-intel/SosDispatch
-    (:extends [:kotoba/Resource])
-    (:implements [:graph-sos-intel/DomainGovernedArtifact])
-    (:primary-key :graph-sos-intel/dispatchId)
-    (:required [:graph-sos-intel/dispatchId :graph-sos-intel/targetQueue :graph-sos-intel/priority :graph-sos-intel/dispatchedAt :graph-sos-intel/isAcknowledged :graph-sos-intel/signalId])
-    (:invariant "A SosDispatch priority must be an integer in the range [1, 10]; lower values indicate higher urgency.")
-    (:meaning "governs"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :graph-sos-intel/entityId)
+    (:required [:graph-sos-intel/entityId :graph-sos-intel/nodeLabel :graph-sos-intel/nodeType :graph-sos-intel/trustScore :graph-sos-intel/lastUpdated])
+    (:invariant "A GraphNode's trustScore must remain within [0.0, 1.0] and can only be modified by the update-node-trust-score action, never by direct prope")
+    (:meaning "integrity"))
 
   (class :graph-sos-intel/GraphEdge
     (:extends [:kotoba/Resource])
-    (:implements [:graph-sos-intel/DomainGovernedArtifact])
-    (:primary-key :graph-sos-intel/edgeId)
-    (:required [:graph-sos-intel/edgeId :graph-sos-intel/edgeType :graph-sos-intel/weight :graph-sos-intel/firstObservedAt :graph-sos-intel/isAnomalous :graph-sos-intel/nodeId])
-    (:invariant "An SosReview with isEscalated=true must have an outcome of 'needs-more-data' or 'confirmed-threat'; false-positive outcomes cannot be escala")
-    (:meaning "governs"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :graph-sos-intel/entityId)
+    (:required [:graph-sos-intel/entityId :graph-sos-intel/edgeWeight :graph-sos-intel/edgeType :graph-sos-intel/isCorroborated])
+    (:invariant "An IntelCorrelation with isActionable=false must not have any associated SosDispatch; dispatch is only permitted when confidenceScore >= 0.8")
+    (:meaning "policy"))
+
+  (class :graph-sos-intel/IntelCorrelation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :graph-sos-intel/entityId)
+    (:required [:graph-sos-intel/entityId :graph-sos-intel/confidenceScore :graph-sos-intel/correlationMethod :graph-sos-intel/computedAt :graph-sos-intel/isActionable])
+    (:invariant "A SosReview in status 'approved' must have a non-null reviewedAt timestamp and a non-empty reviewerId before any downstream dispatch may be")
+    (:meaning "completeness"))
 
   (class :graph-sos-intel/SosReview
     (:extends [:kotoba/Resource])
-    (:implements [:graph-sos-intel/DomainGovernedArtifact])
-    (:primary-key :graph-sos-intel/reviewId)
-    (:required [:graph-sos-intel/reviewId :graph-sos-intel/reviewerId :graph-sos-intel/outcome :graph-sos-intel/reviewedAt :graph-sos-intel/isEscalated])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :graph-sos-intel/entityId)
+    (:required [:graph-sos-intel/entityId :graph-sos-intel/reviewerId :graph-sos-intel/reviewStatus :graph-sos-intel/reviewNotes :graph-sos-intel/reviewedAt])
+    (:invariant "A GraphEdge with isCorroborated=true must have at least two distinct source signals contributing to its edgeWeight, ensuring no single-sourc")
+    (:meaning "evidence"))
+
+  (class :graph-sos-intel/SosDispatch
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :graph-sos-intel/entityId)
+    (:required [:graph-sos-intel/entityId :graph-sos-intel/dispatchTarget :graph-sos-intel/priorityLevel :graph-sos-intel/dispatchedAt :graph-sos-intel/isAcknowledged])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An analyst review record documenting triage decisions and outcomes for a signal or correlation."))
+    (:meaning "A dispatch order generated from validated SOS intelligence, routing response resources to affected parties."))
 
-  (relation :graph-sos-intel/nodeHasSignal
-    (:from :graph-sos-intel/GraphNode)
-    (:to :graph-sos-intel/SosSignal)
-    (:foreign-key :graph-sos-intel/nodeId))
-
-  (relation :graph-sos-intel/signalCorrelatesWith
+  (relation :graph-sos-intel/signalOriginatesFromNode
     (:from :graph-sos-intel/SosSignal)
-    (:to :graph-sos-intel/IntelCorrelation)
-    (:foreign-key :graph-sos-intel/signalId))
-
-  (relation :graph-sos-intel/correlationLinksNodes
-    (:from :graph-sos-intel/IntelCorrelation)
     (:to :graph-sos-intel/GraphNode)
-    (:foreign-key :graph-sos-intel/correlationId))
+    (:foreign-key :graph-sos-intel/entityId))
 
-  (relation :graph-sos-intel/signalDispatchedTo
+  (relation :graph-sos-intel/correlationBundlesSignals
+    (:from :graph-sos-intel/IntelCorrelation)
+    (:to :graph-sos-intel/SosSignal)
+    (:foreign-key :graph-sos-intel/entityId))
+
+  (relation :graph-sos-intel/reviewCoversSignal
+    (:from :graph-sos-intel/SosReview)
+    (:to :graph-sos-intel/SosSignal)
+    (:foreign-key :graph-sos-intel/entityId))
+
+  (relation :graph-sos-intel/dispatchDerivedFromCorrelation
+    (:from :graph-sos-intel/SosDispatch)
+    (:to :graph-sos-intel/IntelCorrelation)
+    (:foreign-key :graph-sos-intel/entityId))
+
+  (cross-relation :graph-sos-intel/graphSosIntelToRepositoryAnchor
     (:from :graph-sos-intel/SosSignal)
-    (:to :graph-sos-intel/SosDispatch)
-    (:foreign-key :graph-sos-intel/signalId))
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :graph-sos-intel/repositoryAnchorId))
 
-  (relation :graph-sos-intel/nodeConnectedViaEdge
-    (:from :graph-sos-intel/GraphNode)
-    (:to :graph-sos-intel/GraphEdge)
-    (:foreign-key :graph-sos-intel/nodeId))
+  (cross-relation :graph-sos-intel/graphSosIntelToCanonicalParent
+    (:from :graph-sos-intel/SosSignal)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :graph-sos-intel/canonicalTargetId))
 
   (action :graph-sos-intel/flag-sos-signal
     (:target :graph-sos-intel/SosSignal)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Flags a signal for immediate triage by setting isResolved to false and incrementing severity."))
+    (:meaning "Marks an incoming SOS signal as requiring immediate triage and sets the verification flag."))
 
   (action :graph-sos-intel/establish-node-correlation
     (:target :graph-sos-intel/IntelCorrelation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new correlation record linking two graph nodes based on shared signal patterns."))
-
-  (action :graph-sos-intel/dispatch-sos-alert
-    (:target :graph-sos-intel/SosDispatch)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Routes a flagged signal to an analyst queue with the specified priority level."))
-
-  (action :graph-sos-intel/complete-sos-review
-    (:target :graph-sos-intel/SosReview)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records the final outcome of an analyst review and marks it as completed."))
+    (:meaning "Creates a new correlation record linking multiple SOS signals and graph nodes based on shared evidence."))
 
   (action :graph-sos-intel/update-node-trust-score
     (:target :graph-sos-intel/GraphNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recalculates and updates the trust score for a graph node based on recent edge activity."))
+    (:meaning "Recalculates and updates the trust score for a graph node based on new edge evidence."))
+
+  (action :graph-sos-intel/complete-sos-review
+    (:target :graph-sos-intel/SosReview)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes a pending SOS review by setting the review status and recording reviewer notes."))
+
+  (action :graph-sos-intel/dispatch-sos-alert
+    (:target :graph-sos-intel/SosDispatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a new dispatch order from an actionable correlation to the appropriate response target."))
 
 )
